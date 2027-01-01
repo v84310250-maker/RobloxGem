@@ -23,6 +23,13 @@ let lastAssistantResponse = "";
 let speechRecognition = null;
 
 const GAME_TEMPLATES = {
+  "fighter-runner": {
+    label: "Fighter Runner",
+    loop: "Run an obstacle lane → collect coins → strike training targets → reach checkpoints → finish the course.",
+    milestones: ["Create a bright, readable run lane with a safe starting spawn.", "Add server-owned coin, target, checkpoint, and finish scoring.", "Tune obstacle spacing and test the course with multiple players."],
+    tree: ["Workspace/FighterRunner/Track", "Workspace/FighterRunner/Checkpoints", "Workspace/FighterRunner/Pickups", "Workspace/FighterRunner/Targets", "ServerScriptService/FighterRunnerGameLoop.server.lua"],
+    guardrail: "The server awards coins, target hits, checkpoints, and wins. No client can set its own score; progress is session-only until DataStore saving is implemented.",
+  },
   "cozy-simulator": {
     label: "Cozy simulator",
     loop: "Gather materials → grow or craft something → earn a reward → decorate or unlock a new area.",
@@ -140,6 +147,15 @@ async function refreshSession() {
     console.error("Could not restore the RobloxGem session.", error);
     showToast("Couldn't connect to the account service. Try refreshing the page.");
   }
+}
+
+function speakLatestResponse(showUnavailableMessage = true) {
+  if (!lastAssistantResponse || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    if (showUnavailableMessage) showToast("Spoken replies aren't available in this browser.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastAssistantResponse));
 }
 
 function navigate(viewName) {
@@ -347,12 +363,12 @@ function appendChatMessage(role, text, options = {}) {
     paragraph.append(link);
     bubble.append(paragraph);
   }
-  if (options.action === "blueprint") {
+  if (options.action === "copy-blueprint") {
     const action = document.createElement("button");
     action.className = "chat-tool-button";
     action.type = "button";
-    action.textContent = "View starter blueprint";
-    action.addEventListener("click", () => navigate("home"));
+    action.textContent = "Copy plan for Studio Builder";
+    action.addEventListener("click", () => copyCurrentBlueprint());
     const paragraph = document.createElement("p");
     paragraph.append(action);
     bubble.append(paragraph);
@@ -366,7 +382,10 @@ function appendChatMessage(role, text, options = {}) {
   article.append(avatar, bubble);
   document.getElementById("chat-messages").append(article);
   document.getElementById("chat-messages").scrollTop = document.getElementById("chat-messages").scrollHeight;
-  if (role === "assistant") lastAssistantResponse = text;
+  if (role === "assistant") {
+    lastAssistantResponse = text;
+    if (document.getElementById("chat-auto-speak").checked) speakLatestResponse(false);
+  }
 }
 
 function containsPersonalInformation(text) {
@@ -506,9 +525,14 @@ function answerChat(message) {
     document.getElementById("idea-input").value = message;
     document.getElementById("game-type").value = gameType;
     createBlueprint(message, gameType);
+    if (gameType === "fighter-runner") {
+      return {
+        text: "I prepared a Fighter Runner starter build. Copy this plan, paste it into the RobloxGem Builder plugin in Studio, review the exact changes, then approve Build in Studio. The plugin will create the course and a server-owned game loop inside your place; it won't ask you to download a game file.",
+        action: "copy-blueprint",
+      };
+    }
     return {
-      text: `I drafted a ${GAME_TEMPLATES[gameType].label.toLowerCase()} starter blueprint with a player loop, milestone list, suggested Roblox hierarchy, and server-safety notes. This blueprint isn't AI-generated code and hasn't been applied or tested in Studio.`,
-      action: "blueprint",
+      text: `I drafted a ${GAME_TEMPLATES[gameType].label.toLowerCase()} starter plan with a player loop, milestones, a suggested Roblox hierarchy, and server-safety notes. The Studio Builder currently builds Fighter Runner plans only; other genres aren't applied to your place yet.`,
     };
   }
   if (/\b(?:correct|correction|mistake|wrong|actually|instead)\b/i.test(message)) {
@@ -555,12 +579,7 @@ document.getElementById("chat-form").addEventListener("submit", async (event) =>
 });
 
 document.getElementById("chat-speak").addEventListener("click", () => {
-  if (!lastAssistantResponse || !("speechSynthesis" in window)) {
-    showToast("Read-aloud isn't available in this browser yet.");
-    return;
-  }
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastAssistantResponse));
+  speakLatestResponse();
 });
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -641,6 +660,9 @@ accountButton.addEventListener("click", () => openAccountDialog(account ? "accou
 document.querySelector(".profile-button").addEventListener("click", () => openAccountDialog(account ? "account" : "login"));
 document.getElementById("account-close").addEventListener("click", () => accountDialog.close());
 document.getElementById("account-switch").addEventListener("click", () => setAuthMode(authMode === "signup" ? "login" : "signup"));
+document.getElementById("blueprint-copy-close").addEventListener("click", () => document.getElementById("blueprint-copy-dialog").close());
+document.getElementById("blueprint-copy-done").addEventListener("click", () => document.getElementById("blueprint-copy-dialog").close());
+document.getElementById("blueprint-copy-again").addEventListener("click", () => copyCurrentBlueprint());
 accountForm.addEventListener("submit", submitAccountForm);
 accountLogout.addEventListener("click", async () => {
   try {
@@ -657,7 +679,7 @@ accountLogout.addEventListener("click", async () => {
     document.getElementById("game-plan").replaceChildren();
     document.getElementById("game-plan").hidden = true;
     currentBlueprint = null;
-    document.getElementById("chat-messages").innerHTML = '<article class="chat-message assistant-message"><span class="chat-avatar">✦</span><div class="chat-bubble"><strong>RobloxGem</strong><p>Tell me what you want to make or ask how a Roblox system works. I can draft a genre-based starter blueprint and explain safe Roblox patterns. I won’t change a place or install other plugins for you.</p></div></article>';
+    document.getElementById("chat-messages").innerHTML = '<article class="chat-message assistant-message"><span class="chat-avatar">✦</span><div class="chat-bubble"><strong>RobloxGem</strong><p>Tell me what you want to make or ask how a Roblox system works. I can prepare a starter build for the RobloxGem Studio Builder plugin; it shows you the changes and waits for your approval before editing your place.</p></div></article>';
     updateAccountUI();
     updateMemoryUI();
     accountDialog.close();
@@ -680,15 +702,15 @@ function createBlueprint(idea, gameType) {
     firstMilestones: template.milestones,
     instanceTree: template.tree,
     safetyNotes: template.guardrail,
-    status: "starter plan only; not applied to Roblox Studio",
+    status: "requires review and explicit approval in the RobloxGem Studio Builder plugin",
   };
   const plan = document.getElementById("game-plan");
   const milestones = template.milestones.map((milestone) => `<li>${escapeHTML(milestone)}</li>`).join("");
   const tree = template.tree.map((item) => escapeHTML(item)).join("\n");
   plan.innerHTML = `
     <div class="game-plan-heading">
-      <div><span class="plan-tag">STRUCTURED STARTER BLUEPRINT · NOT APPLIED TO STUDIO</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(idea)}</p></div>
-      <button id="blueprint-download" class="secondary-button plan-download" type="button">Download JSON <span>↓</span></button>
+      <div><span class="plan-tag">STUDIO STARTER PLAN · REVIEW BEFORE BUILD</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(idea)}</p></div>
+      <button id="blueprint-copy" class="secondary-button plan-download" type="button">Copy for Studio Builder <span>↗</span></button>
     </div>
     <div class="plan-sections">
       <div class="plan-section"><strong>Core player loop</strong><p>${escapeHTML(template.loop)}</p></div>
@@ -697,26 +719,43 @@ function createBlueprint(idea, gameType) {
       <div class="plan-section"><strong>Safety check</strong><p>${escapeHTML(template.guardrail)}</p></div>
     </div>`;
   plan.hidden = false;
-  document.getElementById("blueprint-download").addEventListener("click", () => {
-    const file = new Blob([JSON.stringify(currentBlueprint, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(file);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${gameType}-starter-blueprint.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
+  document.getElementById("blueprint-copy").addEventListener("click", () => copyCurrentBlueprint());
   return currentBlueprint;
 }
 
 function inferGameType(text) {
   const value = text.toLowerCase();
+  if (/fighter.?runner|fight.{0,20}run/.test(value)) return "fighter-runner";
   if (/tower.?defen[cs]e|tower defense/.test(value)) return "tower-defense";
   if (/tycoon|factory|business/.test(value)) return "tycoon";
   if (/obby|obstacle course|parkour/.test(value)) return "obby";
   if (/role.?play|roleplay|town|hangout/.test(value)) return "roleplay";
   if (/fight|combat|arena|battle/.test(value)) return "fighting";
   return "cozy-simulator";
+}
+
+async function copyCurrentBlueprint() {
+  if (!currentBlueprint) {
+    showToast("Create a starter plan first.");
+    return;
+  }
+  const contents = JSON.stringify(currentBlueprint);
+  const copyText = document.getElementById("blueprint-copy-text");
+  copyText.value = contents;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable.");
+    await navigator.clipboard.writeText(contents);
+    const dialog = document.getElementById("blueprint-copy-dialog");
+    if (dialog.open) dialog.close();
+    showToast("Copied. Paste it into the RobloxGem Builder plugin in Studio.");
+  } catch (error) {
+    console.error("Could not copy the Studio build plan.", error);
+    const dialog = document.getElementById("blueprint-copy-dialog");
+    if (!dialog.open) dialog.showModal();
+    copyText.focus();
+    copyText.select();
+    showToast("Clipboard access was blocked. Select the plan and copy it manually.");
+  }
 }
 
 document.getElementById("generate-button").addEventListener("click", () => {

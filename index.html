@@ -79,6 +79,7 @@
             <div class="builder-options">
               <label for="game-type">START WITH A GAME TYPE</label>
               <select id="game-type">
+                <option value="fighter-runner">Fighter Runner</option>
                 <option value="cozy-simulator">Cozy simulator</option>
                 <option value="obby">Obstacle course</option>
                 <option value="tycoon">Tycoon</option>
@@ -121,9 +122,9 @@
         <section class="view" id="view-chat">
           <div class="page-heading"><div class="eyebrow"><span class="eyebrow-star">✦</span> YOUR GAME-BUILDING COPILOT</div><h1>Chat &amp; build</h1><p>Talk through an idea, inspect a read-only place manifest, or ask about Roblox scripts, animations, and game design.</p></div>
           <div class="chat-shell">
-            <div class="chat-topline"><div><span class="chat-status-dot"></span><strong>RobloxGem guide</strong><span class="chat-mode">Local prototype</span></div><button id="chat-speak" class="chat-tool-button" type="button" aria-label="Read the latest reply aloud">Read reply aloud</button></div>
+            <div class="chat-topline"><div><span class="chat-status-dot"></span><strong>RobloxGem guide</strong><span class="chat-mode">Local prototype</span></div><div class="chat-top-tools"><label class="speak-toggle"><input id="chat-auto-speak" type="checkbox" checked /> Speak replies</label><button id="chat-speak" class="chat-tool-button" type="button" aria-label="Read the latest reply aloud">Read reply aloud</button></div></div>
             <div id="chat-messages" class="chat-messages" role="log" aria-live="polite">
-              <article class="chat-message assistant-message"><span class="chat-avatar">✦</span><div class="chat-bubble"><strong>RobloxGem</strong><p>Tell me what you want to make or ask how a Roblox system works. I can draft a genre-based starter blueprint and explain safe Roblox patterns. I won’t change a place or install other plugins for you.</p></div></article>
+              <article class="chat-message assistant-message"><span class="chat-avatar">✦</span><div class="chat-bubble"><strong>RobloxGem</strong><p>Tell me what you want to make or ask how a Roblox system works. I can prepare a starter build for the RobloxGem Studio Builder plugin; it shows you the changes and waits for your approval before editing your place.</p></div></article>
             </div>
             <form id="chat-form" class="chat-form">
               <label class="sr-only" for="chat-input">Message RobloxGem</label>
@@ -195,6 +196,15 @@
       <p class="account-switch-copy"><span id="account-switch-label">New to RobloxGem?</span> <button id="account-switch" class="account-switch" type="button">Create a free account</button></p>
       <p class="account-safety">Choose a username, not your real name. Never save ages, locations, or contact information.</p>
       <button id="account-logout" class="secondary-button logout-button" type="button" hidden>Sign out</button>
+    </dialog>
+    <dialog id="blueprint-copy-dialog" class="modal copy-modal">
+      <button class="modal-close" id="blueprint-copy-close" aria-label="Close">×</button>
+      <div class="eyebrow"><span class="eyebrow-star">✦</span> ROBLOX STUDIO BUILDER</div>
+      <h2>Copy this starter plan.</h2>
+      <p>In Roblox Studio, open the RobloxGem Builder plugin, paste this plan, review the preview, then click Build in Studio. The plugin won’t change your place until you approve it.</p>
+      <label class="sr-only" for="blueprint-copy-text">Starter plan JSON</label>
+      <textarea id="blueprint-copy-text" readonly></textarea>
+      <div class="copy-modal-actions"><button class="secondary-button" id="blueprint-copy-again" type="button">Copy again</button><button class="primary-button modal-done" id="blueprint-copy-done" type="button">Done</button></div>
     </dialog>
     <script src="app.js"></script>
   </body>

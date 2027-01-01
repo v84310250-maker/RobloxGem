@@ -150,6 +150,9 @@ textarea:focus { border-color: #8470bb; box-shadow: 0 0 0 3px #8f76dd1b; }
 .chat-shell { overflow: hidden; border: 1px solid #363246; border-radius: 12px; background: #191923; }
 .chat-topline { min-height: 55px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--border); }
 .chat-topline > div { display: flex; align-items: center; gap: 8px; }
+.chat-top-tools { display: flex; align-items: center; gap: 8px; }
+.speak-toggle { display: inline-flex; align-items: center; gap: 5px; color: #a9a4b8; font-size: 9px; cursor: pointer; }
+.speak-toggle input { accent-color: #9c7ce4; }
 .chat-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #a88bf0; box-shadow: 0 0 9px #a88bf088; }
 .chat-topline strong { font-size: 11px; }.chat-mode { padding: 4px 7px; border: 1px solid #393448; border-radius: 20px; color: #aaa5bd; font-size: 8px; }
 .chat-tool-button { padding: 7px 9px; border: 1px solid #403a50; border-radius: 6px; background: #211f2d; color: #c8b9ec; font-size: 9px; cursor: pointer; }.chat-tool-button:hover { border-color: #8672bb; }
@@ -191,6 +194,9 @@ textarea:focus { border-color: #8470bb; box-shadow: 0 0 0 3px #8f76dd1b; }
 .account-switch { padding: 0; border: 0; background: transparent; color: #c7b5ff; font-size: inherit; font-weight: 600; cursor: pointer; }
 .account-modal .account-safety { margin: 12px 0 0; color: #858396; font-size: 9px; }
 .logout-button { width: 100%; margin-top: 20px; }
+.copy-modal > textarea { width: 100%; min-height: 170px; padding: 10px; border: 1px solid #383648; border-radius: 7px; background: #15151f; color: #d7d2e5; font: 9px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.copy-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.copy-modal-actions .modal-done { width: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (min-width: 1450px) { .main-content { padding-right: 7vw; padding-left: 7vw; } }
 @media (max-width: 900px) { .sidebar { width: 210px; flex-basis: 210px; }.main-content { padding-right: 26px; padding-left: 26px; }.welcome-art { right: -2%; transform: scale(.8); }.project-grid { gap: 9px; }.project-art { height: 100px; } }

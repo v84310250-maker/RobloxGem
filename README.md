@@ -16,13 +16,16 @@ Open `http://127.0.0.1:8123`. The server stores account records and saved memory
 
 Accounts use a unique account name and password; no email or profile details are collected. Passwords are stored as salted scrypt hashes. Saved project memory is account-scoped, but this local prototype does not encrypt memory contents at rest. Do not use it to store personal details, credentials, or production data.
 
-## Read-only Studio inspector
+## Roblox Studio plugin
 
-The Studio Inspector page links to `studio-plugin/RobloxGemInspector.lua`. In Roblox Studio, install the script as a local plugin, open the **RobloxGem** toolbar button, scan a test place, copy the JSON from the plugin window, then paste it into RobloxGem's **Studio inspector** page. The plugin reads instance paths, classes, selected part properties, simple attributes, duplicate names, and basic container counts. It does not read script source, make edits, access Roblox account credentials, call the network, or publish the place. Review user-defined names and attributes before sharing a manifest.
+Install `studio-plugin/RobloxGemInspector.lua` as a local Studio plugin, then use its **RobloxGem** toolbar buttons. The Inspector scans the open place and exports a manifest; it does not read script source, access account credentials, call the network, or publish the place. Review user-defined names and attributes before sharing a manifest.
+
+To build the supported **Fighter Runner** starter in Studio, choose Fighter Runner in RobloxGem's **Chat & build** area and copy the plan. Paste it into the plugin's **Studio Builder**, click **Review proposed build**, inspect the proposed additions, and explicitly click **Build approved game in Studio**. The plugin creates a new map under `Workspace` and a server game-loop script under `ServerScriptService`; it does not delete existing objects or execute plan text as code. Studio Undo can revert the labeled build as one action. Use a disposable test place and playtest the result before using it in a real project.
 
 ## Current limits
 
 - Sign-in and per-account memory work only against the local Node server; a public deployment needs a properly configured host, HTTPS, durable storage, backups, and security review.
 - This prototype has no paid features. A lifetime-free public service cannot be guaranteed without a hosting and AI-inference plan.
-- There is no live Studio bridge, approval-and-undo edit pipeline, script analysis, Output/playtest integration, cloud publishing, or AI-generated game code yet. The safe next step is to validate the read-only inspector in a disposable test place.
+- The website does not connect to Studio automatically. Plans must be copied into the installed plugin, and the plugin currently builds only its fixed Fighter Runner starter, not arbitrary game requests.
+- The plugin does not include player DataStore persistence, generated animations or thumbnails, script analysis, Output/playtest integration, cloud publishing, or an AI model.
 - The chat can provide official documentation and search links, but it does not automatically browse, watch videos, install third-party plugins, or update its underlying model. Users must review and approve any plugin they install.
